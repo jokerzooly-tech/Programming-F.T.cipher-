@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cipher 73 - منصة التقييم التفاعلية</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --border: #cbd5e1;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+        }
+
+        .brand-tag {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-align: right;
+            margin-bottom: 25px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 8px;
+        }
+
+        h1 {
+            font-size: 26px;
+            text-align: center;
+            margin-bottom: 12px;
+            color: #0f172a;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 35px;
+            font-size: 15px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .active {
+            display: block;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-success:hover {
+            background-color: #15803d;
+        }
+
+        .question-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: #1e293b;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 14px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .option-label:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .option-label input {
+            transform: scale(1.2);
+            margin-left: 14px;
+            margin-right: 14px;
+        }
+
+        .feedback-area {
+            margin-top: 15px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback-correct {
+            background-color: #dcfce7;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+            display: block;
+        }
+
+        .feedback-wrong {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            display: block;
+        }
+
+        .code-input-area {
+            width: 100%;
+            height: 140px;
+            padding: 14px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: #0f172a;
+            color: #38bdf8;
+            resize: vertical;
+            margin-bottom: 12px;
+        }
+
+        .guide-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre-wrap;
+            color: #166534;
+            font-size: 14px;
+            display: none;
+        }
+
+        .score-panel {
+            text-align: center;
+            margin: 25px 0;
+            padding: 30px;
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 12px;
+        }
+
+        .score-value {
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .score-details {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background-color: #e2e8f0;
+            border-radius: 8px;
+            height: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-portal">
+    <div class="brand-tag">Cipher 73</div>
+
+    <!-- الشاشة 1: اختيار اللغة -->
+    <div id="screen-lang" class="screen active">
+        <h1>منصة تعلم أساسيات البرمجة</h1>
+        <div class="subtitle">Programming Fundamentals Portal</div>
+        <button class="btn" onclick="setLanguage('en')">Start Quiz Platform 🇬🇧</button>
+        <button class="btn" onclick="setLanguage('ar')">دخول بوابة الاختبارات 🇸🇩</button>
+    </div>
+
+    <!-- الشاشة 2: اختيار نوع الاختبار -->
+    <div id="screen-type" class="screen">
+        <h1 id="type-title">اختر فئة التقييم</h1>
+        <div class="subtitle" id="type-subtitle">حدد نمط الاختبار المناسب</div>
+        <button class="btn" onclick="setExamType('mcq')">📝 1. أسئلة الاختيار من متعدد (MCQ)</button>
+        <button class="btn" onclick="setExamType('code')">💻 2. الأسئلة البرمجية وبناء الأكواد</button>
+    </div>
+
+    <!-- الشاشة 3: منصة الاختبار -->
+    <div id="screen-quiz" class="screen">
+        <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+        <h1 id="quiz-title">جلسة الاختبار</h1>
+        <div class="subtitle" id="quiz-subtitle">قم بتقييم معرفتك البرمجية بشكل تفاعلي</div>
+        <div id="quiz-area"></div>
+        <button class="btn btn-success" id="finish-btn" onclick="evaluateFinalScore()">🏁 إنهاء الاختبار وعرض النتائج</button>
+    </div>
+
+    <!-- الشاشة 4: النتائج المتقدمة -->
+    <div id="screen-results" class="screen">
+        <h1 id="res-title">ملخص أداء التقييم</h1>
+        <div class="score-panel">
+            <div class="score-value" id="res-percent">0%</div>
+            <div class="score-details" id="res-fraction">0 / 30 إجابة صحيحة</div>
+        </div>
+        <button class="btn" id="restart-btn" onclick="resetToHome()">🔄 بدء اختبار جديد بأسئلة عشوائية</button>
+    </div>
+</div>
+
+<script>
+  let appLang = 'ar';
+let examType = 'mcq';
+let activeQuestions = [];
+let studentScore = 0;
+let answeredCount = 0;
+
+// قاعدة البيانات الأساسية عالية الجودة - الأجزاء 1-9
+const coreMCQ = [
+    {
+        en_q: "What is an organized set of instructions written in a specific programming language to perform a task?",
+        ar_q: "ما هي المجموعة المنظمة من التعليمات المكتوبة بلغة برمجة معينة لأداء مهمة محددة؟",
+        en_opts: ["Program", "Hardware", "Operating System", "Compiler"],
+        ar_opts: ["البرنامج", "المكونات المادية", "نظام التشغيل", "المترجم"],
+        en_ans: "Program",
+        ar_ans: "البرنامج"
+    },
+    {
+        en_q: "Which component is considered the computer's mastermind and runs programs?",
+        ar_q: "أي مكون من مكونات الحاسوب يعتبر العقل المدبر له ويقوم بتشغيل البرامج؟",
+        en_opts: ["Main Memory", "CPU", "Hard Drive", "Monitor"],
+        ar_opts: ["الذاكرة الرئيسية", "وحدة المعالجة المركزية", "القرص الصلب", "الشاشة"],
+        en_ans: "CPU",
+        ar_ans: "وحدة المعالجة المركزية"
+    },
+    {
+        en_q: "What type of memory is volatile and erased when the computer is turned off?",
+        ar_q: "ما هو نوع الذاكرة المتطايرة التي تُمحى محتوياتها بالكامل عند إيقاف تشغيل الحاسوب؟",
+        en_opts: ["RAM", "SSD", "ROM", "Flash Memory"],
+        ar_opts: ["ذاكرة RAM", "محرك SSD", "ذاكرة ROM", "الذاكرة الوميضية"],
+        en_ans: "RAM",
+        ar_ans: "ذاكرة RAM"
+    },
+    {
+        en_q: "What is the world's first programmable electronic computer built in 1945?",
+        ar_q: "ما هو أول حاسوب إلكتروني قابل للبرمجة في العالم تم بناؤه عام 1945؟",
+        en_opts: ["ENIAC", "Macintosh", "IBM PC", "Altair"],
+        ar_opts: ["إينياك (ENIAC)", "ماكينتوش", "آي بي إم بي سي", "ألتير"],
+        en_ans: "ENIAC",
+        ar_ans: "إينياك (ENIAC)"
+    },
+    {
+        en_q: "What program converts the entire source code at once into machine language?",
+        ar_q: "ما هو البرنامج الذي يحول الكود المصدري بالكامل دفعة واحدة إلى لغة الآلة؟",
+        en_opts: ["Interpreter", "Compiler", "Assembler", "Linker"],
+        ar_opts: ["المفسر", "المترجم", "المجمع", "الرابط"],
+        en_ans: "Compiler",
+        ar_ans: "المترجم"
+    },
+    {
+        en_q: "Python is classified as which generation type of language?",
+        ar_q: "تحت أي جيل من لغات البرمجة تصنف لغة بايثون؟",
+        en_opts: ["Machine Language", "Assembly Language", "High-Level Language", "Low-Level Language"],
+        ar_opts: ["لغة الآلة", "لغة التجميع", "لغة عالية المستوى", "لغة منخفضة المستوى"],
+        en_ans: "High-Level Language",
+        ar_ans: "لغة عالية المستوى"
+    },
+    {
+        en_q: "Who started the implementation of Python in December 1989?",
+        ar_q: "من هو المبرمج الذي بدأ تطوير لغة بايثون في ديسمبر 1989؟",
+        en_opts: ["Dennis Ritchie", "Guido van Rossum", "James Gosling", "Bjarne Stroustrup"],
+        ar_opts: ["دنيس ريتشي", "جايدو فان روسم", "جيمس غوسلينغ", "بيارن ستروستروب"],
+        en_ans: "Guido van Rossum",
+        ar_ans: "جايدو فان روسم"
+    },
+    {
+        en_q: "In a flowchart, what does the Diamond symbol represent?",
+        ar_q: "في المخطط الانسيابي، ماذا يمثل رمز المعين (Diamond)؟",
+        en_opts: ["Process", "Decision", "Terminal", "Input/Output"],
+        ar_opts: ["عملية معالجة", "اتخاذ قرار", "محطة طرفية", "إدخال/إخراج"],
+        en_ans: "Decision",
+        ar_ans: "اتخاذ قرار"
+    },
+    {
+        en_q: "What character is used to begin a comment in Python code blocks?",
+        ar_q: "ما هو الحرف المستخدم لبدء تعليق في كود بايثون؟",
+        en_opts: ["//", "/*", "#", "<-"],
+        ar_opts: ["//", "/*", "#", "<-"],
+        en_ans: "#",
+        ar_ans: "#"
+    },
+    {
+        en_q: "What data type does the input() function always return in Python?",
+        ar_q: "ما هو نوع البيانات الذي ترجعه دالة input() دائماً في بايثون؟",
+        en_opts: ["int", "float", "str (String)", "bool"],
+        ar_opts: ["int", "float", "str (نصي)", "bool"],
+        en_ans: "str (String)",
+        ar_ans: "str (نصي)"
+    },
+    {
+        en_q: "Which operator performs integer division and discards decimal values?",
+        ar_q: "ما هو المعامل الذي يقوم بالقسمة الصحيحة ويتجاهل الأرقام العشرية؟",
+        en_opts: ["/", "//", "%", "**"],
+        ar_opts: ["/", "//", "%", "**"],
+        en_ans: "//",
+        ar_ans: "//"
+    },
+    {
+        en_q: "What escape character causes output to advance to the next new line?",
+        ar_q: "ما هو رمز الهروب الذي ينقل المخرجات إلى سطر جديد؟",
+        en_opts: ["\\t", "\\n", "\\b", "\\\\"],
+        ar_opts: ["\\t", "\\n", "\\b", "\\\\"],
+        en_ans: "\\n",
+        ar_ans: "\\n"
+    },
+    {
+        en_q: "Why is the while loop structurally classified as a 'pretest loop'?",
+        ar_q: "لماذا تُصنف حلقة while على أنها 'حلقة اختبار قبلي'؟",
+        en_opts: ["Tests condition before iteration", "Tests condition after iteration", "Never terminates", "Does not check values"],
+        ar_opts: ["تختبر الشرط قبل التنفيذ", "تختبر الشرط بعد التنفيذ", "لا تنتهي أبداً", "لا تتحقق من القيم"],
+        en_ans: "Tests before iteration",
+        ar_ans: "تختبر الشرط قبل التنفيذ"
+    },
+    {
+        en_q: "What does it mean that lists are structurally 'mutable' in Python?",
+        ar_q: "ماذا يعني أن القوائم في بايثون قابلة للتعديل (Mutable)؟",
+        en_opts: ["Contents cannot change", "Contents can be changed", "Size is static", "Only accepts int data"],
+        ar_opts: ["محتوياتها ثابتة", "محتوياتها يمكن تغييرها", "حجمها ثابت", "تقبل أعداداً صحيحة فقط"],
+        en_ans: "Contents can be changed",
+        ar_ans: "محتوياتها يمكن تغييرها"
+    },
+    {
+        en_q: "Which list method explicitly appends an element to the extreme end of the structure?",
+        ar_q: "أي دالة من دوال القوائم تُستخدم لإضافة عنصر إلى نهاية القائمة؟",
+        en_opts: ["insert()", "append()", "add()", "push()"],
+        ar_opts: ["insert()", "append()", "add()", "push()"],
+        en_ans: "append()",
+        ar_ans: "append()"
+    }
+];
+
+const coreCode = [
+    {
+        en_q: "Write a complete Python program that asks the user for two integers and prints their sum.",
+        ar_q: "اكتب برنامج بايثون كامل يطلب من المستخدم إدخال عددين صحيحين ويطبع مجموعهما.",
+        en_ans: "num1 = int(input())\nnum2 = int(input())\nprint(num1 + num2)",
+        ar_ans: "num1 = int(input())\nnum2 = int(input())\nprint(num1 + num2)"
+    },
+    {
+        en_q: "Write a complete while loop that prints numbers from 0 to 4 consecutively.",
+        ar_q: "اكتب حلقة while تطبع الأرقام من 0 إلى 4 بالتتابع.",
+        en_ans: "n = 0\nwhile n < 5:\n    print(n)\n    n += 1",
+        ar_ans: "n = 0\nwhile n < 5:\n    print(n)\n    n += 1"
+    },
+    {
+        en_q: "Write a slicing expression that extracts the first 3 items from a list named 'my_list'.",
+        ar_q: "اكتب تعبير slicing لاستخراج أول 3 عناصر من قائمة اسمها 'my_list'.",
+        en_ans: "slice_result = my_list[:3]",
+        ar_ans: "slice_result = my_list[:3]"
+    },
+    {
+        en_q: "Write a for loop that iterates over a list named 'fruits' and prints each item.",
+        ar_q: "اكتب حلقة for تمر على قائمة اسمها 'fruits' وتطبع كل عنصر فيها.",
+        en_ans: "for fruit in fruits:\n    print(fruit)",
+        ar_ans: "for fruit in fruits:\n    print(fruit)"
+    },
+    {
+        en_q: "Write a statement to explicitly convert a variable named 'price' from float to int.",
+        ar_q: "اكتب تعليمة لتحويل متغير اسمه 'price' من نوع float إلى int.",
+        en_ans: "new_price = int(price)",
+        ar_ans: "new_price = int(price)"
+    }
+];
+
+// توليد أسئلة إضافية للوصول إلى 125 سؤال في كل فئة
+const totalTargetPerType = 125;
+
+function buildComprehensiveDatabase() {
+    // إضافة أسئلة MCQ إضافية
+    while (coreMCQ.length < totalTargetPerType) {
+        let id = coreMCQ.length + 1;
+        let val = id * 5;
+        coreMCQ.push({
+            en_q: "[Q" + id + "] What is the result of the integer division operation " + val + " // 3?",
+            ar_q: "[سؤال " + id + "] ما هو ناتج عملية القسمة الصحيحة " + val + " // 3؟",
+            en_opts: [String(Math.floor(val / 3)), (val / 3).toFixed(2), "0", "SyntaxError"],
+            ar_opts: [String(Math.floor(val / 3)), (val / 3).toFixed(2), "0", "خطأ برمجي"],
+            en_ans: String(Math.floor(val / 3)),
+            ar_ans: String(Math.floor(val / 3))
+        });
+    }
+
+    // إضافة أسئلة برمجية إضافية
+    while (coreCode.length < totalTargetPerType) {
+        let id = coreCode.length + 1;
+        let baseNum = id * 2;
+        coreCode.push({
+            en_q: "[Code Q" + id + "] Write a conditional statement that checks if " + baseNum + " is divisible by 2 and prints \"Even\".",
+            ar_q: "[سؤال برمجي " + id + "] اكتب جملة شرطية تتحقق مما إذا كان الرقم " + baseNum + " يقبل القسمة على 2 وتطبع \"زوجي\".",
+            en_ans: "if " + baseNum + " % 2 == 0:\n    print(\"Even\")",
+            ar_ans: "if " + baseNum + " % 2 == 0:\n    print(\"زوجي\")"
+        });
+    }
+}
+
+buildComprehensiveDatabase();
+    // دالة اختيار اللغة
+    function setLanguage(lang) {
+        appLang = lang;
+        const portal = document.getElementById('main-portal');
+        document.getElementById('screen-lang').classList.remove('active');
+        
+        if (lang === 'ar') {
+            portal.style.direction = 'rtl';
+            portal.style.textAlign = 'right';
+            document.getElementById('type-title').innerText = "اختر فئة التقييم";
+            document.getElementById('type-subtitle').innerText = "حدد نمط الاختبار المناسب";
+            document.getElementById('quiz-title').innerText = "جلسة الاختبار";
+            document.getElementById('quiz-subtitle').innerText = "قم بحل الـ 30 سؤالاً التالية. سيتم توضيح الإجابة الصحيحة فوراً في حالة الخطأ.";
+            document.getElementById('finish-btn').innerHTML = "🏁 إنهاء الاختبار وعرض النتائج";
+            document.getElementById('res-title').innerText = "ملخص أداء التقييم";
+            document.getElementById('restart-btn').innerHTML = "🔄 بدء اختبار جديد بأسئلة عشوائية";
+        } else {
+            portal.style.direction = 'ltr';
+            portal.style.textAlign = 'left';
+            document.getElementById('type-title').innerText = "Select Assessment Category";
+            document.getElementById('type-subtitle').innerText = "Choose the preferred testing parameter";
+            document.getElementById('quiz-title').innerText = "Quiz Session";
+            document.getElementById('quiz-subtitle').innerText = "Answer the following 30 questions. Correct answers are shown immediately on mistake.";
+            document.getElementById('finish-btn').innerHTML = "🏁 Finish & Calculate Results";
+            document.getElementById('res-title').innerText = "Performance Evaluation Summary";
+            document.getElementById('restart-btn').innerHTML = "🔄 Take a New Random Exam";
+        }
+        document.getElementById('screen-type').classList.add('active');
+    }
+
+    // دالة اختيار نوع الاختبار
+    function setExamType(type) {
+        examType = type;
+        document.getElementById('screen-type').classList.remove('active');
+        document.getElementById('screen-quiz').classList.add('active');
+        initializeExamBlock();
+    }
+
+    // تهيئة الاختبار
+    function initializeExamBlock() {
+        studentScore = 0;
+        answeredCount = 0;
+        document.getElementById('progress-fill').style.width = "0%";
+        
+        const sourcePool = (examType === 'mcq') ? coreMCQ : coreCode;
+        
+        // اختيار 30 سؤال عشوائي وغير متكرر (خوارزمية Fisher-Yates)
+        let shuffled = [...sourcePool];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        activeQuestions = shuffled.slice(0, 30);
+        
+        renderQuestions();
+    }
+
+    // عرض الأسئلة
+    function renderQuestions() {
+        const area = document.getElementById('quiz-area');
+        area.innerHTML = "";
+        
+        activeQuestions.forEach((q, idx) => {
+            let card = document.createElement('div');
+            card.className = "question-card";
+            card.id = "q_card_" + idx;
+            
+            let qText = appLang === 'en' ? (q.en_q || q.ar_q) : (q.ar_q || q.en_q);
+            let title = document.createElement('div');
+            title.className = "question-text";
+            title.innerText = (idx + 1) + ". " + qText;
+            card.appendChild(title);
+            
+            if (examType === 'mcq') {
+                let optsGrid = document.createElement('div');
+                optsGrid.className = "options-grid";
+                
+                let currentOpts = appLang === 'en' ? q.en_opts : q.ar_opts;
+                // خلط الخيارات
+                let shuffledOpts = [...currentOpts];
+                for (let i = shuffledOpts.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffledOpts[i], shuffledOpts[j]] = [shuffledOpts[j], shuffledOpts[i]];
+                }
+                
+                shuffledOpts.forEach(opt => {
+                    let label = document.createElement('label');
+                    label.className = "option-label";
+                    
+                    let radio = document.createElement('input');
+                    radio.type = "radio";
+                    radio.name = "radio_group_" + idx;
+                    radio.value = opt;
+                    radio.onclick = function() { verifyMcqChoice(idx, opt, q); };
+                    
+                    let text = document.createTextNode(" " + opt);
+                    
+                    label.appendChild(radio);
+                    label.appendChild(text);
+                    optsGrid.appendChild(label);
+                });
+                card.appendChild(optsGrid);
+                
+                let feedback = document.createElement('div');
+                feedback.className = "feedback-area";
+                feedback.id = "feedback_" + idx;
+                card.appendChild(feedback);
+            } else {
+                // أسئلة برمجية
+                let codeArea = document.createElement('textarea');
+                codeArea.className = "code-input-area";
+                codeArea.placeholder = appLang === 'en' ? "# Write your Python code here..." : "# قم بكتابة الكود البرمجي هنا...";
+                codeArea.id = "code_input_" + idx;
+                card.appendChild(codeArea);
+                
+                let verifyBtn = document.createElement('button');
+                verifyBtn.className = "btn btn-success";
+                verifyBtn.style.width = "auto";
+                verifyBtn.innerText = appLang === 'en' ? "✓ Verify Code" : "✓ التحقق من الكود";
+                verifyBtn.onclick = function() { verifyCodeLogic(idx, q); };
+                card.appendChild(verifyBtn);
+                
+                let guide = document.createElement('div');
+                guide.className = "guide-box";
+                guide.id = "guide_" + idx;
+                let expectedCode = appLang === 'en' ? q.en_ans : q.ar_ans;
+                guide.innerText = (appLang === 'en' ? "📖 Expected Solution:\n\n" : "📖 الحل المتوقع:\n\n") + expectedCode;
+                card.appendChild(guide);
+            }
+            
+            area.appendChild(card);
+        });
+    }
+
+    // التحقق من إجابات MCQ
+    function verifyMcqChoice(questionIdx, selectedValue, questionObj) {
+        const feedback = document.getElementById("feedback_" + questionIdx);
+        const correctAnswer = appLang === 'en' ? questionObj.en_ans : questionObj.ar_ans;
+        
+        // تعطيل جميع الخيارات في هذا السؤال
+        let inputs = document.getElementsByName("radio_group_" + questionIdx);
+        for (let i = 0; i < inputs.length; i++) {
+            inputs[i].disabled = true;
+        }
+        
+        if (selectedValue === correctAnswer) {
+            studentScore++;
+            feedback.innerText = appLang === 'en' ? "✓ Correct! Well done." : "✓ إجابة صحيحة! أحسنت.";
+            feedback.className = "feedback-area feedback-correct";
+        } else {
+            feedback.innerText = appLang === 'en' ? "✗ Incorrect. Correct answer: " + correctAnswer : "✗ إجابة خاطئة. الإجابة الصحيحة: " + correctAnswer;
+            feedback.className = "feedback-area feedback-wrong";
+        }
+        
+        updateExamProgressBar();
+    }
+
+    // التحقق من الأسئلة البرمجية
+    function verifyCodeLogic(questionIdx, questionObj) {
+        const guide = document.getElementById("guide_" + questionIdx);
+        const btn = document.querySelector("#q_card_" + questionIdx + " .btn-success");
+        const codeInput = document.getElementById("code_input_" + questionIdx);
+        
+        guide.style.display = "block";
+        btn.disabled = true;
+        codeInput.disabled = true;
+        
+        // إضافة أزرار التقييم الذاتي
+        let selfAssessDiv = document.createElement('div');
+        selfAssessDiv.style.marginTop = "15px";
+        selfAssessDiv.style.padding = "10px";
+        selfAssessDiv.style.background = "#f8fafc";
+        selfAssessDiv.style.borderRadius = "8px";
+        selfAssessDiv.style.border = "1px solid #cbd5e1";
+        
+        let label = document.createElement('p');
+        label.style.fontWeight = "bold";
+        label.style.fontSize = "14px";
+        label.style.marginBottom = "8px";
+        label.innerText = appLang === 'en' ? "Does your code match the expected solution?" : "هل يتطابق الكود الذي كتبته مع الحل المتوقع؟";
+        selfAssessDiv.appendChild(label);
+        
+        let yesBtn = document.createElement('button');
+        yesBtn.className = "btn btn-success";
+        yesBtn.style.padding = "6px 12px";
+        yesBtn.style.fontSize = "13px";
+        yesBtn.style.width = "auto";
+        yesBtn.style.display = "inline-block";
+        yesBtn.style.margin = "5px";
+        yesBtn.innerText = appLang === 'en' ? "✓ Yes, Correct" : "✓ نعم، صحيح";
+        yesBtn.onclick = function() {
+            studentScore++;
+            selfAssessDiv.innerHTML = "<span style='color:green; font-weight:bold;'>✓ " + (appLang === 'en' ? "Marked as correct" : "تم احتسابها كإجابة صحيحة") + "</span>";
+            updateExamProgressBar();
+        };
+        
+        let noBtn = document.createElement('button');
+        noBtn.className = "btn";
+        noBtn.style.background = "#dc2626";
+        noBtn.style.padding = "6px 12px";
+        noBtn.style.fontSize = "13px";
+        noBtn.style.width = "auto";
+        noBtn.style.display = "inline-block";
+        noBtn.style.margin = "5px";
+        noBtn.innerText = appLang === 'en' ? "✗ No, Incorrect" : "✗ لا، خاطئ";
+        noBtn.onclick = function() {
+            selfAssessDiv.innerHTML = "<span style='color:red; font-weight:bold;'>✗ " + (appLang === 'en' ? "Marked as incorrect" : "تم احتسابها كإجابة خاطئة") + "</span>";
+            updateExamProgressBar();
+        };
+        
+        selfAssessDiv.appendChild(yesBtn);
+        selfAssessDiv.appendChild(noBtn);
+        document.getElementById("q_card_" + questionIdx).appendChild(selfAssessDiv);
+    }
+
+    // تحديث شريط التقدم
+    function updateExamProgressBar() {
+        answeredCount++;
+        let percentage = (answeredCount / 30) * 100;
+        document.getElementById('progress-fill').style.width = percentage + "%";
+    }
+
+    // عرض النتائج النهائية
+    function evaluateFinalScore() {
+        // التأكد من الإجابة على جميع الأسئلة
+        if (answeredCount < 30) {
+            if (appLang === 'en') {
+                alert("Please answer all " + (30 - answeredCount) + " remaining questions before finishing.");
+            } else {
+                alert("يرجى الإجابة على " + (30 - answeredCount) + " سؤال متبقي قبل إنهاء الاختبار.");
+            }
+            return;
+        }
+        
+        document.getElementById('screen-quiz').classList.remove('active');
+        document.getElementById('screen-results').classList.add('active');
+        
+        let finalPercent = ((studentScore / 30) * 100).toFixed(1);
+        document.getElementById('res-percent').innerHTML = finalPercent + "%";
+        
+        if (appLang === 'ar') {
+            document.getElementById('res-fraction').innerHTML = "✅ " + studentScore + " من أصل 30 إجابة صحيحة";
+        } else {
+            document.getElementById('res-fraction').innerHTML = "✅ " + studentScore + " / 30 Correct Answers";
+        }
+        window.scrollTo(0, 0);
+    }
+
+    // العودة إلى الشاشة الرئيسية
+    function resetToHome() {
+        document.getElementById('screen-results').classList.remove('active');
+        document.getElementById('screen-lang').classList.add('active');
+        window.scrollTo(0, 0);
+    }
+</script>
+</body>
+</html>
